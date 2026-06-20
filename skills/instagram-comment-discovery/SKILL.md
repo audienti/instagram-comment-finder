@@ -82,13 +82,15 @@ alone.
   question is `is this comment predictive that this person or audience would
   care about what we sell`.
 - On Instagram, profile selection matters more than open keyword search.
-- Default to profile-led or direct-post comment collection.
-- Use open search only as a weak fallback for finding likely seed profiles.
+- Default to profile-led or direct-post comments for `direct_buyer`.
+- Let a strong hashtag or post surface qualify on its own for
+  `visibility_leverage` when the root post is good enough to engage.
 - When the strategy is `visibility_leverage`, prefer
   seeded named competitors, creators, consultants, educators, communities, or
   partners before refreshing through open search.
-- Treat open search as seed discovery only. Never present it as final signal
-  without a second pass on comments.
+- Treat open search or hashtag discovery as seed discovery for `direct_buyer`
+  lanes. For `visibility_leverage`, a strong root post can be a final surface
+  even before comment deepening.
 - Search for first-person pain, recommendation asks, tool questions, workflow
   confusion, and aspiration gaps, not just category keywords.
 - Separate `creator fit` from `commenter fit`. The creator can be low direct
@@ -194,8 +196,8 @@ alone.
      reel URLs.
    - Use open search only when strong seed profiles are missing and be honest
      that it is weaker than profile-led collection.
-   - Do not ship open-search output directly as findings. It is only a seed
-     refresh surface.
+   - Use hashtag-led post discovery when the motion is explicit
+     `visibility_leverage`.
 
 5. Choose the collection shape.
    - Profile-led defaults:
@@ -208,9 +210,15 @@ alone.
    - `directUrls=[...]`
    - `resultsLimit=10` to `50`
    - `includeNestedComments=true` only when replies are worth the extra noise
+   - Hashtag-led visibility defaults:
+   - actor: `apify/instagram-hashtag-scraper`
+   - `hashtags=[...]`
+   - `resultsType="posts"`
+   - `resultsLimit=5` to `20`
+   - normalize with
+     `python3 scripts/normalize_apify_search_results.py --input <dataset.json>`
    - Open-search fallback:
    - use only to discover likely seed profiles or posts
-   - do not treat it as the primary signal layer
 
 6. Run the Actor.
    - Fetch schema and confirm any field changes against
@@ -224,10 +232,11 @@ alone.
      `apify actors info apify/export-instagram-comments-posts --input`
      to confirm the profile-led schema
    - save the actor input JSON to a local file
-   - run
-     `apify call apify/export-instagram-comments-posts --input-file <input.json> --silent --json`
-   - inspect the returned run metadata and fetch items with
-     `apify datasets get-items <datasetId>`
+   - For comment-led runs, call the comments actor and normalize with
+     `python3 scripts/normalize_apify_comment_results.py --input <dataset.json> --min-external-substantive-comments 3`
+   - For hashtag-led or post-led visibility runs, call the hashtag or posts
+     actor and normalize with
+     `python3 scripts/normalize_apify_search_results.py --input <dataset.json>`
    - save dataset items to a local JSON file
    - run
      `python3 scripts/normalize_apify_comment_results.py --input <dataset.json> --min-external-substantive-comments 3`

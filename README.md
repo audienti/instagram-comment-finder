@@ -4,9 +4,10 @@ Instagram Signal Finder is a Codex and Claude Code plugin for turning an offer
 into real Instagram posts and comment threads worth engaging now for buyer
 signal or audience visibility.
 
-It is built for comment-first discovery. On Instagram, profile selection and
-reel or post selection matter more than open keyword search. The public signal
-is usually in the comments, not in the creator caption alone.
+It is built for mixed signal discovery. On Instagram, profile selection and
+reel or post selection matter more than open keyword search. Comments are
+often the strongest buyer-intent surface, but a strong reel or post can still
+be a final visibility-leverage opportunity on its own.
 
 The optimization target is `goodput`, not raw visibility. A run only counts as
 successful when it surfaces credible, target-adjacent engagement opportunities.
@@ -25,6 +26,8 @@ Visibility-only chatter does not count as success.
 - A helper script to resolve and scaffold memory note paths
 - A helper script to normalize Apify Instagram comment datasets into grouped
   post plus comment shapes
+- A helper script to normalize Instagram hashtag or profile post datasets into
+  post-level visibility-leverage findings
 - Codex marketplace metadata at `.codex-plugin/plugin.json`
 - Claude Code marketplace metadata at `.claude-plugin/plugin.json`
 
@@ -42,9 +45,11 @@ The plugin adds a research skill that:
 
 - reads an offer URL or short offer summary
 - turns the offer into comment-level signal patterns
-- prefers profile-led and post-led comment collection over weak open search
-- treats open search as seed discovery only
-- uses Apify-backed Instagram comments scraping as the primary source of signal
+- prefers profile-led and post-led comment collection for direct-buyer work
+- uses Apify-backed Instagram comments scraping as the primary source of
+  direct-buyer signal
+- uses hashtag-led or search-led post discovery as a valid final surface for
+  visibility-leverage runs when the root post is strong
 - ranks comments by buying prediction, audience relevance, and engagement value
 - drops creator self-comments by default
 - keeps surfaced hits focused on direct questions and first-person pain
@@ -58,8 +63,9 @@ The plugin adds a research skill that:
 
 - The returned queue is `raw surfaces -> engage_now -> discard`.
 - There is no watch bucket or maybe-later bucket in the published contract.
-- On Instagram, open search is seed discovery only. The real motion is
-  profile-led or post-led retrieval plus comment scoring.
+- On Instagram, profile-led or post-led comments are the primary direct-buyer
+  lane. Hashtag-led posts can also be final `engage_now` surfaces for
+  `visibility_leverage`.
 
 ## Runtime requirements
 
@@ -88,15 +94,16 @@ It works inside Codex by using the tools already available in the current run.
 2. Reuse the curated `seed_packs/` note before inventing fresh search terms.
 3. Break the offer into comment-level signal patterns such as recommendation
    asks, workflow confusion, and first-person need.
-4. Build seed profile, seed post, and optional fallback search hypotheses.
-5. Run `apify/export-instagram-comments-posts` for profile-led collection or
-   `apify/instagram-comment-scraper` for direct post URLs.
-6. Normalize the dataset into grouped posts plus comment rows with thread
-   viability, self-comment exclusion, and default keep or suppress decisions.
-7. Rank comments, penalize praise spam and low-information chatter, and split
-   the kept set into commercial outcomes plus action types.
-8. Use profile-led iteration instead of pretending weak keyword search will do
-   the whole job.
+4. Build seed profile, seed post, hashtag, and optional search hypotheses.
+5. Run `apify/export-instagram-comments-posts` for profile-led collection,
+   `apify/instagram-comment-scraper` for direct post URLs, or
+   `apify/instagram-hashtag-scraper` for post-level visibility discovery.
+6. Normalize comment datasets into grouped posts plus comment rows, or
+   normalize hashtag or post datasets into post-level findings.
+7. Rank the surviving posts, penalize praise spam and low-information chatter,
+   and split the kept set into commercial outcomes plus action types.
+8. Use profile-led iteration for direct-buyer work, and allow strong hashtag
+   posts to stand on their own for visibility leverage.
 9. Draft casual, thread-aware replies or follow-up angles when asked.
 
 ## Usage
@@ -120,6 +127,7 @@ skills/instagram-comment-discovery/references/comment-modes.md
 skills/instagram-comment-discovery/references/comment-signal-framework.md
 skills/instagram-comment-discovery/references/instagram-engagement-rubric.md
 skills/instagram-comment-discovery/scripts/normalize_apify_comment_results.py
+skills/instagram-comment-discovery/scripts/normalize_apify_search_results.py
 skills/instagram-comment-discovery/scripts/resolve_memory.py
 skills/instagram-comment-discovery/memory/README.md
 skills/instagram-comment-discovery/memory/lessons.md
@@ -139,6 +147,7 @@ python3 /Users/williamflanagan/.codex/skills/.system/plugin-creator/scripts/vali
 python3 /Users/williamflanagan/.codex/skills/.system/skill-creator/scripts/quick_validate.py skills/instagram-comment-discovery
 skills/instagram-comment-discovery/scripts/resolve_memory.py --url https://example.com --icp "AI startup founders" --strategy "visibility_leverage"
 python3 skills/instagram-comment-discovery/scripts/normalize_apify_comment_results.py --input sample.json
+python3 skills/instagram-comment-discovery/scripts/normalize_apify_search_results.py --input sample.json
 ```
 
 The memory resolver command is a read-only smoke test when run without
