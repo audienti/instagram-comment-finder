@@ -1,7 +1,7 @@
 {
   "name": "instagram-comment-finder",
   "description": "Turn an offer into Instagram signal discovery with profile-led and post-led retrieval, ranked goodput, and thread-aware reply angles.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "author": {
     "name": "William Flanagan",
     "email": "wflanagan@audienti.com"
